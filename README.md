@@ -1,3 +1,18 @@
-# AWP_Project
+# FERIT - Advanced Web Programming - Project
 
-Laravel Project
+## Start the server :
+Start Laravel's local development server in a terminal:
+```bash
+cd youfiles
+ 
+php artisan serve
+```
+
+In a new terminal, start the Vite development server:
+```bash
+cd youfiles
+ 
+npm run dev
+```
+
+And then your server is running properly!
