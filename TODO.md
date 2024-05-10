@@ -2,43 +2,94 @@
 
 ### Todo
 
-- [ ] Migration of tables
-    - [ ] `files` (`id`, `name`, `description`, `link`,  `Upload_date`, `nb_download`, `comments_xml`)
-    - [ ] `users` (`description`, `nb_followers`)
-    - [ ] Create relations between tables (a file has one owner, a user can download many files, a user can follow many user)
-- [ ] Upload page 
-    - [ ] Create a script that upload a file 
-    - [ ] Encrypt the file that will be uploaded
-    - [ ] Enter informations
-- [ ] Home Page
-    - [ ] Display all encrypted files
-- [ ] File page
-    - [ ] Display file's infos
-    - [ ] Download the file
-    - [ ] Decrypt the file
-- [ ] Edit page
-    - [ ] Can change everything
-- [ ] User page
-    - [ ] Display all files uploaded by the user
-    - [ ] Display user's info
-    - [ ] Can follow a user
-    - [ ] Display all users followed by the user
-- [ ] File page
-    - [ ] Retrive comments from xml file
-    - [ ] Can comment in a xml file
+- [ ] Import file
+    - [ ] Migration of tables
+        - [ ] Create `files` (`id`, `name`, `description`, `link`,  `Upload_date`)
+        - [ ] Create relations between tables (a file has one owner)
+    - [ ] Upload page 
+        - [ ] Enter name and description
+        - [ ] Upload a file 
+        - [ ] Encrypt the file that will be uploaded
+        
+- [ ] Show files
+    - [ ] Home Page
+        - [ ] Display all encrypted files
+        - [ ] Link to file pages
+    - [ ] File page
+        - [ ] Display file's infos
+
+- [ ] Edit the files
+    - [ ] File page
+        - [ ] Button to edit page if owner
+    - [ ] Edit page
+        - [ ] Can change file, name and description
+
+- [ ] Delete the files
+    - [ ] File page
+        - [ ] Button to delete page if owner
+    - [ ] Delete page
+        - [ ] Confirmation suppresion
+
+- [ ] Download files
+    - [ ] Migration of tables
+        - [ ] Update `files` (`nb_download`)
+        - [ ] Create relations between tables (a user can download many files) 
+    - [ ] File page
+        - [ ] Download the file
+        - [ ] Decrypt the file when download
+    - [ ] Profile page
+        - [ ] Download history
+
+- [ ] User's Profile
+    - [ ] Update `users` (`name`, `description`)
+    - [ ] File page
+        - [ ] Link to user page
+    - [ ] Profile page
+        - [ ] Can edit name and description
+    - [ ] User page
+        - [ ] Display all files uploaded by the user
+        - [ ] Display user's name and description
+
+- [ ] Comments
+    - [ ] Migration of tables
+        - [ ] Update `files` (`comments_xml`)
+    - [ ] File page
+        - [ ] Retrive comments from xml file
+        - [ ] Can comment in a xml file
+        - [ ] User can edit/delete their own comments
+
 - [ ] Root Page
     - [ ] Buttons Login and Register
+    
 - [ ] Multi language
     - [ ] English
     - [ ] French
     - [ ] Croatian
     - [ ] Select Language on root page
     - [ ] Select Language on navbar
+
 - [ ] Backup for the db
     - [ ] Create a script that backup the DB
     - [ ] Save the backup in a .txt file
     - [ ] Print correct data in the file
     - [ ] ZIP the .txt file
+    - [ ] Task scheduling each hour
+
+--- If time ---
+
+- [ ] Following
+    - [ ] Migration of tables
+            - [ ] Create relations between tables (a user can follow many user) 
+    - [ ] User page
+        - [ ] Can follow a user
+        - [ ] Display all users followed by the user
+
+- [ ] Notifications
+- [ ] Pictures profile and files
+- [ ] Folders
+- [ ] Search option
+- [ ] Filters
+- [ ] Appareance (Dark/Light)
 
 
 ### In progress
