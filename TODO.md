@@ -3,9 +3,6 @@
 ### Todo
 
 - [ ] Import file
-    - [ ] Migration of tables
-        - [ ] Create `files` (`id`, `name`, `description`, `link`,  `Upload_date`)
-        - [ ] Create relations between tables (a file has one owner)
     - [ ] Upload page 
         - [ ] Enter name and description
         - [ ] Upload a file 
@@ -58,8 +55,11 @@
         - [ ] Can comment in a xml file
         - [ ] User can edit/delete their own comments
 
-- [ ] Root Page
-    - [ ] Buttons Login and Register
+- [ ] Style
+    - [ ] Root Page
+        - [ ] Buttons Login and Register
+    - [ ] Navbar
+        - [ ] Logo
     
 - [ ] Multi language
     - [ ] English
@@ -94,8 +94,15 @@
 
 ### In progress
 
+- [ ] Import file
+    - [ ] Upload page 
+        - [ ] Enter name and description
   
 ### Done
 
 - [x] New Laravel name `youfiles`
 - [x] Login and register
+- [ ] Import file
+    - [x] Migration of tables
+        - [x] Create `files` (`id`, `name`, `description`, `link`,  `Upload_date`)
+        - [x] Create relations between tables (a file has one owner)
