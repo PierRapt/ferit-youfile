@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\file;
+use App\Models\File;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use App\Http\Controllers\FileGestionController;
+use Illuminate\Filesystem\FilesystemManager;
 
 class FileController extends Controller
 {
@@ -20,7 +23,7 @@ class FileController extends Controller
      */
     public function create()
     {
-        //
+        return view('files.create');
     }
 
     /**
@@ -28,7 +31,58 @@ class FileController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $validator = Validator::make(
+            $request->all(),
+            [
+                'name' => 'required|string|max:25',
+                'description' => 'required|string|max:255',
+                'file' => 'required',
+            ],
+            [
+                'file.required' => 'Please select a file.',
+            ]
+        );
+
+        if ($validator->fails()) {
+            return redirect(route('files.create'))
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        $validator->after(function ($validator) use ($request) {
+
+            //The path where all the files are stored
+            $path = str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files";
+
+            $myfile = $request->file('file');
+
+            $encrypted_info = app(FileGestionController::class)->file_encrypt($myfile);
+            //decrypt the document
+
+            //file_decrypt($encrypted_info);
+            if (!($encrypted_info_file = fopen($path . "/eif.txt", "a+"))) {
+                $validator->errors()->add(
+                    'file',
+                    'Unable to save the file\'s data.'
+                );
+            }
+
+            //Save the infos
+            fwrite($encrypted_info_file, $encrypted_info[0] . "," . $encrypted_info[1] . "\n");
+
+            //Close the file
+            fclose($encrypted_info_file);
+        });
+
+        if ($validator->fails()) {
+            return redirect(route('files.create'))
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        $request->user()->files()->create($validator);
+
+        return redirect(route('dashboard'));
     }
 
     /**
