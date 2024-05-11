@@ -23,6 +23,7 @@ class FileController extends Controller
      */
     public function create()
     {
+        // Go to the crreation form
         return view('files.create');
     }
 
@@ -31,6 +32,7 @@ class FileController extends Controller
      */
     public function store(Request $request)
     {
+        // All the validations
         $validator = Validator::make(
             $request->all(),
             [
@@ -43,30 +45,33 @@ class FileController extends Controller
             ]
         );
 
+        // If something wrong, we return on the form with errors
         if ($validator->fails()) {
             return redirect(route('files.create'))
                 ->withErrors($validator)
                 ->withInput();
         }
 
+        // Get the file infos
         $file = $request->file('file');
         $file_name = $file->getClientOriginalName();
 
+        // Create the array for the eloquent relation
         $validate = [
             'name' => $request->name,
             'description' => $request->description,
             'link' => str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files/encrypted_" . $file_name
         ];
 
+        // Encrypt and store the file
         $validator->after(function ($validator) use ($file) {
 
             //The path where all the files are stored
             $path = str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files";
 
             $encrypted_info = app(FileGestionController::class)->file_encrypt($file);
-            //decrypt the document
 
-            //file_decrypt($encrypted_info);
+            // Save infos in a file for future decryption
             if (!($encrypted_info_file = fopen($path . "/eif.txt", "a+"))) {
                 $validator->errors()->add(
                     'file',
@@ -81,14 +86,17 @@ class FileController extends Controller
             fclose($encrypted_info_file);
         });
 
+        // If something wrong, we return on the form with errors
         if ($validator->fails()) {
             return redirect(route('files.create'))
                 ->withErrors($validator)
                 ->withInput();
         }
 
+        // Create the eloquent relation
         $request->user()->files()->create($validate);
 
+        // Redirect to home
         return redirect(route('dashboard'));
     }
 
