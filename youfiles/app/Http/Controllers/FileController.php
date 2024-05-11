@@ -107,7 +107,7 @@ class FileController extends Controller
      */
     public function show(file $file)
     {
-        //
+        return response($file->name);
     }
 
     /**

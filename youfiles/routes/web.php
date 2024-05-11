@@ -21,5 +21,5 @@ Route::middleware('auth')->group(function () {
 require __DIR__ . '/auth.php';
 
 Route::resource('files', FileController::class)
-    ->only(['create', 'store', 'index'])
+    ->only(['create', 'store', 'index', 'show'])
     ->middleware(['auth', 'verified']);

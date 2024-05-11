@@ -2,10 +2,6 @@
 
 ### Todo
        
-- [ ] Show files
-    - [ ] File page
-        - [ ] Display file's infos
-
 - [ ] Edit the files
     - [ ] File page
         - [ ] Button to edit page if owner
@@ -85,8 +81,9 @@
 
 ### In progress
 - [ ] Show files
-    - [ ] Home Page
-        - [ ] Link to file pages
+    - [ ] File page
+        - [ ] Display file's infos
+        
   
 ### Done
 
@@ -102,5 +99,6 @@
         - [x] Encrypt the file that will be uploaded
         - [x] Add in db
 - [ ] Show files
-    - [ ] Home Page
+    - [x] Home Page
         - [x] Display all encrypted files
+        - [x] Link to file pages
