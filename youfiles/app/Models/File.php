@@ -10,6 +10,8 @@ class File extends Model
 {
     use HasFactory;
 
+    protected $fillable = ['name', 'description', 'link'];
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class);

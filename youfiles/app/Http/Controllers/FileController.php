@@ -35,7 +35,7 @@ class FileController extends Controller
             $request->all(),
             [
                 'name' => 'required|string|max:25',
-                'description' => 'required|string|max:255',
+                'description' => 'required|string|max:1023',
                 'file' => 'required',
             ],
             [
@@ -49,14 +49,21 @@ class FileController extends Controller
                 ->withInput();
         }
 
-        $validator->after(function ($validator) use ($request) {
+        $file = $request->file('file');
+        $file_name = $file->getClientOriginalName();
+
+        $validate = [
+            'name' => $request->name,
+            'description' => $request->description,
+            'link' => str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files/encrypted_" . $file_name
+        ];
+
+        $validator->after(function ($validator) use ($file) {
 
             //The path where all the files are stored
             $path = str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files";
 
-            $myfile = $request->file('file');
-
-            $encrypted_info = app(FileGestionController::class)->file_encrypt($myfile);
+            $encrypted_info = app(FileGestionController::class)->file_encrypt($file);
             //decrypt the document
 
             //file_decrypt($encrypted_info);
@@ -80,7 +87,7 @@ class FileController extends Controller
                 ->withInput();
         }
 
-        $request->user()->files()->create($validator);
+        $request->user()->files()->create($validate);
 
         return redirect(route('dashboard'));
     }

@@ -1,13 +1,7 @@
 # FERIT - Advanced Web Programming - Project
 
 ### Todo
-
-- [ ] Import file
-    - [ ] Upload page 
-        - [ ] Enter name and description
-        - [ ] Upload a file 
-        - [ ] Encrypt the file that will be uploaded
-        
+       
 - [ ] Show files
     - [ ] Home Page
         - [ ] Display all encrypted files
@@ -93,16 +87,18 @@
 
 
 ### In progress
-
-- [ ] Import file
-    - [ ] Upload page 
-        - [ ] Enter name and description
+    
   
 ### Done
 
 - [x] New Laravel name `youfiles`
 - [x] Login and register
-- [ ] Import file
+- [x] Import file
     - [x] Migration of tables
         - [x] Create `files` (`id`, `name`, `description`, `link`,  `Upload_date`)
         - [x] Create relations between tables (a file has one owner)
+    - [x] Upload page 
+        - [x] Enter name and description
+        - [x] Upload a file 
+        - [x] Encrypt the file that will be uploaded
+        - [x] Add in db
