@@ -95,7 +95,7 @@
         - [x] Upload a file 
         - [x] Encrypt the file that will be uploaded
         - [x] Add in db
-- [ ] Show files
+- [x] Show files
     - [x] Home Page
         - [x] Display all encrypted files
         - [x] Link to file pages
