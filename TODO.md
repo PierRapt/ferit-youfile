@@ -3,9 +3,6 @@
 ### Todo
        
 - [ ] Show files
-    - [ ] Home Page
-        - [ ] Display all encrypted files
-        - [ ] Link to file pages
     - [ ] File page
         - [ ] Display file's infos
 
@@ -87,7 +84,9 @@
 
 
 ### In progress
-    
+- [ ] Show files
+    - [ ] Home Page
+        - [ ] Link to file pages
   
 ### Done
 
@@ -102,3 +101,6 @@
         - [x] Upload a file 
         - [x] Encrypt the file that will be uploaded
         - [x] Add in db
+- [ ] Show files
+    - [ ] Home Page
+        - [x] Display all encrypted files

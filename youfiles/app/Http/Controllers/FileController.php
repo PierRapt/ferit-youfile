@@ -15,7 +15,9 @@ class FileController extends Controller
      */
     public function index()
     {
-        //
+        return view('files.home', [
+            'files' => File::with('creator')->latest()->get(),
+        ]);
     }
 
     /**
@@ -97,7 +99,7 @@ class FileController extends Controller
         $request->user()->files()->create($validate);
 
         // Redirect to home
-        return redirect(route('dashboard'));
+        return redirect(route('files.index'));
     }
 
     /**
