@@ -80,9 +80,6 @@
 
 
 ### In progress
-- [ ] Show files
-    - [ ] File page
-        - [ ] Display file's infos
         
   
 ### Done
@@ -102,3 +99,5 @@
     - [x] Home Page
         - [x] Display all encrypted files
         - [x] Link to file pages
+    - [x] File page
+        - [x] Display file's infos
