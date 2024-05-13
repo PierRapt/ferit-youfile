@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Validator;
 use App\Http\Controllers\FileGestionController;
 use Illuminate\Filesystem\FilesystemManager;
 
+use function PHPUnit\Framework\isEmpty;
+
 class FileController extends Controller
 {
     /**
@@ -38,7 +40,7 @@ class FileController extends Controller
         $validator = Validator::make(
             $request->all(),
             [
-                'name' => 'required|string|max:25',
+                'name' => 'required|string|max:63',
                 'description' => 'required|string|max:1023',
                 'file' => 'required',
             ],
@@ -117,7 +119,9 @@ class FileController extends Controller
      */
     public function edit(file $file)
     {
-        //
+        return view('files.edit', [
+            'file' => $file,
+        ]);
     }
 
     /**
@@ -125,7 +129,72 @@ class FileController extends Controller
      */
     public function update(Request $request, file $file)
     {
-        //
+        // All the validations
+        $validator = Validator::make(
+            $request->all(),
+            [
+                'name' => 'required|string|max:63',
+                'description' => 'required|string|max:1023',
+            ]
+        );
+
+        // If something wrong, we return on the form with errors
+        if ($validator->fails()) {
+            return redirect(route('files.edit', $file))
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        // Create the array for the eloquent relation
+        $validate = [
+            'name' => $request->name,
+            'description' => $request->description,
+        ];
+
+        if ($request->hasFile('file')) {
+            // Get the file infos
+            $new_file = $request->file('file');
+            $new_file_name = $new_file->getClientOriginalName();
+
+            // Create the array for the eloquent relation
+            $validate['link'] = str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files/encrypted_" . $new_file_name;
+
+            // Encrypt and store the file
+            $validator->after(function ($validator) use ($new_file) {
+
+                //The path where all the files are stored
+                $path = str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files";
+
+                $encrypted_info = app(FileGestionController::class)->file_encrypt($new_file);
+
+                // Save infos in a file for future decryption
+                if (!($encrypted_info_file = fopen($path . "/eif.txt", "a+"))) {
+                    $validator->errors()->add(
+                        'file',
+                        'Unable to save the file\'s data.'
+                    );
+                }
+
+                //Save the infos
+                fwrite($encrypted_info_file, $encrypted_info[0] . "," . $encrypted_info[1] . "\n");
+
+                //Close the file
+                fclose($encrypted_info_file);
+            });
+
+            // If something wrong, we return on the form with errors
+            if ($validator->fails()) {
+                return redirect(route('files.edit', $file))
+                    ->withErrors($validator)
+                    ->withInput();
+            }
+        }
+
+        // Create the eloquent relation
+        $request->user()->files()->update($validate);
+
+        // Redirect to home
+        return redirect(route('files.index'));
     }
 
     /**

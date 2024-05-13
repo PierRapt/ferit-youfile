@@ -2,12 +2,6 @@
 
 ### Todo
        
-- [ ] Edit the files
-    - [ ] File page
-        - [ ] Button to edit page if owner
-    - [ ] Edit page
-        - [ ] Can change file, name and description
-
 - [ ] Delete the files
     - [ ] File page
         - [ ] Button to delete page if owner
@@ -80,8 +74,8 @@
 
 
 ### In progress
-        
-  
+
+
 ### Done
 
 - [x] New Laravel name `youfiles`
@@ -101,3 +95,8 @@
         - [x] Link to file pages
     - [x] File page
         - [x] Display file's infos
+- [x] Edit the files
+    - [x] File page
+        - [x] Button to edit page if owner
+    - [x] Edit page
+        - [x] Can change file, name and description
