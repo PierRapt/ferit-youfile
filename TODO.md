@@ -1,15 +1,6 @@
 # FERIT - Advanced Web Programming - Project
 
 ### Todo
-- [ ] Download files
-    - [ ] Migration of tables
-        - [ ] Update `files` (`nb_download`)
-        - [ ] Create relations between tables (a user can download many files) 
-    - [ ] File page
-        - [ ] Download the file
-        - [ ] Decrypt the file when download
-    - [ ] Profile page
-        - [ ] Download history
 
 - [ ] User's Profile
     - [ ] Update `users` (`name`, `description`)
@@ -67,8 +58,16 @@
 
 
 ### In progress
-
-
+- [ ] Download files
+    - [x] Migration of tables
+        - [x] Update `files` (`nb_download`)
+        - [x] Create relations between tables (a user can download many files) 
+    - [ ] File page
+        - [ ] Download the file
+        - [ ] Decrypt the file when download
+    - [ ] Profile page
+        - [ ] Download history
+        
 ### Done
 
 - [x] New Laravel name `youfiles`
@@ -97,3 +96,5 @@
     - [x] File page
         - [x] Button to delete page if owner
     - [x] The file is deleted
+
+    
