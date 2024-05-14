@@ -6,9 +6,7 @@ use App\Models\File;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Http\Controllers\FileGestionController;
-use Illuminate\Filesystem\FilesystemManager;
-
-use function PHPUnit\Framework\isEmpty;
+use Illuminate\Support\Facades\Gate;
 
 class FileController extends Controller
 {
@@ -119,6 +117,8 @@ class FileController extends Controller
      */
     public function edit(file $file)
     {
+        Gate::authorize('update', $file);
+
         return view('files.edit', [
             'file' => $file,
         ]);
@@ -129,6 +129,8 @@ class FileController extends Controller
      */
     public function update(Request $request, file $file)
     {
+        Gate::authorize('update', $file);
+
         // All the validations
         $validator = Validator::make(
             $request->all(),
@@ -202,6 +204,10 @@ class FileController extends Controller
      */
     public function destroy(file $file)
     {
-        //
+        Gate::authorize('delete', $file);
+
+        $file->delete();
+
+        return redirect(route('files.index'));
     }
 }

@@ -1,13 +1,6 @@
 # FERIT - Advanced Web Programming - Project
 
 ### Todo
-       
-- [ ] Delete the files
-    - [ ] File page
-        - [ ] Button to delete page if owner
-    - [ ] Delete page
-        - [ ] Confirmation suppresion
-
 - [ ] Download files
     - [ ] Migration of tables
         - [ ] Update `files` (`nb_download`)
@@ -100,3 +93,7 @@
         - [x] Button to edit page if owner
     - [x] Edit page
         - [x] Can change file, name and description
+- [x] Delete the files
+    - [x] File page
+        - [x] Button to delete page if owner
+    - [x] The file is deleted
