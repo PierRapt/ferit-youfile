@@ -23,3 +23,6 @@ require __DIR__ . '/auth.php';
 Route::resource('files', FileController::class)
     ->only(['create', 'store', 'index', 'show', 'edit', 'update', 'destroy'])
     ->middleware(['auth', 'verified']);
+
+Route::get('/files', [FileController::class, 'download'])->name('files.download');
+Route::get('/files', [FileController::class, 'download_form'])->name('files.download_form');
