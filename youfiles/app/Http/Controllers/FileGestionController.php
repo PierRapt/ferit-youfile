@@ -38,7 +38,6 @@ class FileGestionController extends Controller
      */
     function upload_file($file)
     {
-        include "../../config.php";
 
         //Get the file name
         $file_name = $file['name'];
@@ -59,7 +58,7 @@ class FileGestionController extends Controller
                 return false;
         }
 
-        $upload_path = $PROJECT_PATH . "/main/resources/files/" . $file_name;
+        $upload_path = str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files/" . $file_name;
 
         if (!move_uploaded_file($file['tmp_name'], $upload_path)) {
             echo "<p>Cannot upload the " . $file_name . " file!</p>";
@@ -119,7 +118,6 @@ class FileGestionController extends Controller
      */
     function file_decrypt($encrypted_info)
     {
-        include "../../config.php";
 
         $file = $encrypted_info[0];
 
@@ -158,8 +156,7 @@ class FileGestionController extends Controller
      */
     function delete_file($file)
     {
-        include "../../config.php";
-        $path = $PROJECT_PATH . "/main/resources/files/" . $file;
+        $path = str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files/" . $file;
 
         // Check if the file exist
         if (!file_exists($path)) {
@@ -167,13 +164,13 @@ class FileGestionController extends Controller
             return false;
         }
 
-        if (!($encrypted_info_file = fopen($PROJECT_PATH . "/main/resources/files/eif.txt", "a+"))) {
+        if (!($encrypted_info_file = fopen(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files/eif.txt", "a+"))) {
             echo "<p>Unable to open the data of the file</p>";
             return false;
         }
 
         //Read the infos
-        $infos = fread($encrypted_info_file, filesize($PROJECT_PATH . "/main/resources/files/eif.txt"));
+        $infos = fread($encrypted_info_file, filesize(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files/eif.txt"));
 
         // Close the file
         fclose($encrypted_info_file);
@@ -189,7 +186,7 @@ class FileGestionController extends Controller
         $contents = str_replace($matches[0][0] . "\n", '', $infos);
 
         //Reopen the file to rewite it
-        $encrypted_info_file = fopen($PROJECT_PATH . "/main/resources/files/eif.txt", "w+");
+        $encrypted_info_file = fopen(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files/eif.txt", "w+");
 
         // Rewrite the file
         fwrite($encrypted_info_file, $contents);

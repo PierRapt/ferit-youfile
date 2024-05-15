@@ -20,9 +20,8 @@ Route::middleware('auth')->group(function () {
 
 require __DIR__ . '/auth.php';
 
-Route::resource('files', FileController::class)
-    ->only(['create', 'store', 'index', 'show', 'edit', 'update', 'destroy'])
-    ->middleware(['auth', 'verified']);
+Route::get('/files/download/{id}', [FileController::class, 'download'])->name('files.download');
+Route::get('/files/download_form/{id}', [FileController::class, 'download_form'])->name('files.download_form');
 
-Route::get('/files', [FileController::class, 'download'])->name('files.download');
-Route::get('/files', [FileController::class, 'download_form'])->name('files.download_form');
+Route::resource('files', FileController::class)
+    ->middleware(['auth', 'verified']);

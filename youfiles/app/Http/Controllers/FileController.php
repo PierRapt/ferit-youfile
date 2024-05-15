@@ -216,8 +216,10 @@ class FileController extends Controller
     /**
      * Download form
      */
-    public function download_form(file $file)
+    public function download_form(int $id)
     {
+        $file = File::find($id);
+
         return view('files.download', [
             'file' => $file,
         ]);
@@ -226,8 +228,10 @@ class FileController extends Controller
     /**
      * Download the file
      */
-    public function download(Request $request, file $file)
+    public function download(Request $request, int $id)
     {
+        $file = File::find($id);
+
         // All the validations
         $validator = Validator::make(
             $request->all(),
@@ -237,76 +241,76 @@ class FileController extends Controller
         );
 
         // If something wrong, we return on the form with errors
-        if ($validator->fails()) {
-            return redirect(route('files.edit', $file))
-                ->withErrors($validator)
-                ->withInput();
-        }
+        $validator->validate();
 
-        $validator->after(function ($validator) use ($file) {
+        $validator->after(function ($validator) use ($file, $request) {
             //The path where all the files are stored
             $path = str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files";
 
-            if (!isNull($file)) {
-                // Get parameters
+            //if (!isNull($file)) {
+            // Get parameters
+            //get the file name
+            $path_array = explode("/", $file->link);
+            $file_name = $path_array[array_key_last($path_array)];
 
-                //get the file name
-                $file_name = $file->getClientOriginalName();
-
-                if (!($encrypted_info_file = fopen($path . "/eif.txt", "a+"))) {
-                    $validator->errors()->add(
-                        'file',
-                        'Unable to open the data of the file'
-                    );
-                    return redirect(route('files.edit', $file))
-                        ->withErrors($validator)
-                        ->withInput();
-                }
-
-                //Read the infos
-                $infos = fread($encrypted_info_file, filesize($path . "/eif.txt"));
-
-                $pattern = "/" . str_replace('/', "\/", $file) . ",(.*)/";
-
-                if (!(preg_match_all($pattern, $infos, $matches))) {
-                    $validator->errors()->add(
-                        'file',
-                        'Unable to find the file\'s data'
-                    );
-                    return redirect(route('files.edit', $file))
-                        ->withErrors($validator)
-                        ->withInput();
-                }
-
-                $tmp_file = app(FileGestionController::class)->file_decrypt(array($file, $matches[1][0]));
-
-                //Close the file
-                fclose($encrypted_info_file);
-
-                //We want to retrive the file name without the "encrypted_" before
-                $pattern = "/encrypted_(.*)/";
-                preg_match_all($pattern, $file_name, $matches);
-
-                if (!copy($tmp_file, $_POST['myfolder'] . "/" . $matches[1][0])) {
-                    $validator->errors()->add(
-                        'file',
-                        'Impossible to download the file'
-                    );
-                    return redirect(route('files.edit', $file))
-                        ->withErrors($validator)
-                        ->withInput();
-                } else {
-                    return redirect(route('files.show', $file));
-                }
-            } else {
+            if (!($encrypted_info_file = fopen($path . "/eif.txt", "a+"))) {
                 $validator->errors()->add(
-                    'file',
+                    'myfolder',
+                    'Unable to open the data of the file'
+                );
+            }
+
+            //Read the infos
+            $infos = fread($encrypted_info_file, filesize($path . "/eif.txt"));
+
+            $pattern = "/" . str_replace('/', "\/", $file->link) . ",(.*)/";
+
+            if (!(preg_match_all($pattern, $infos, $matches))) {
+                $validator->errors()->add(
+                    'myfolder',
+                    'Unable to find the file\'s data'
+                );
+            }
+            /*$validator->errors()->add(
+                'myfolder',
+                /*'Infos: ' . var_dump($infos) . '\nPattern: ' . var_dump($pattern) . '\nMatches: ' .
+                var_dump($matches)
+            );
+
+            exit();*/
+            $tmp_file = app(FileGestionController::class)->file_decrypt(array($file->link, $matches[1][0]));
+
+            //Close the file
+            fclose($encrypted_info_file);
+
+            //We want to retrive the file name without the "encrypted_" before
+            $pattern = "/encrypted_(.*)/";
+            preg_match_all($pattern, $file_name, $matches);
+
+            if (!copy($tmp_file, $request->myfolder . "/" . $matches[1][0])) {
+                $validator->errors()->add(
+                    'myfolder',
+                    'Impossible to download the file'
+                );
+            }
+            /*} else {
+                $validator->errors()->add(
+                    'myfolder',
                     'No file to upload!'
                 );
-                return redirect(route('files.edit', $file))
-                    ->withErrors($validator)
-                    ->withInput();
-            }
+            }*/
+
+            $validator->errors()->add(
+                'myfolder',
+                'File Uploaded!'
+            );
         });
+
+        // If something wrong, we return on the form with errors
+        $validator->validate();
+
+        /*return redirect()->route('files.download_form', [
+            'file' => $file,
+        ]);*/
     }
 }

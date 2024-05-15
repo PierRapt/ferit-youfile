@@ -3,7 +3,7 @@
         <div class="flex">
             <!-- Download Button -->
             <div class="px-10">
-                <form method="POST" action="{{ route('files.download_form', $file) }}">
+                <form method="GET" action="{{ route('files.download_form', $file->id) }}">
                     @csrf
                     <x-primary-button class="mt-4">{{ __('Download the file') }}</x-primary-button>
                     <x-input-error :messages="$errors->get('name')" class="mt-2" />
