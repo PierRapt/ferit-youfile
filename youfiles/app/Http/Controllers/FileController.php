@@ -205,9 +205,70 @@ class FileController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(file $file)
+    public function destroy(Request $request, file $file)
     {
         Gate::authorize('delete', $file);
+
+        // All the validations
+        $validator = Validator::make(
+            $request->all(),
+            []
+        );
+
+        // If something wrong, we return on the form with errors
+        $validator->validate();
+
+        $validator->after(function ($validator) use ($file, $request) {
+            $path = $file->link;
+
+            // Check if the file exist
+            if (!file_exists($path)) {
+                $validator->errors()->add(
+                    'file',
+                    'Cannot find the file ' . $path
+                );
+            }
+
+            if (!($encrypted_info_file = fopen(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files/eif.txt", "a+"))) {
+                $validator->errors()->add(
+                    'file',
+                    'Unable to open the data of the file'
+                );
+            }
+
+            //Read the infos
+            $infos = fread($encrypted_info_file, filesize(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files/eif.txt"));
+
+            // Close the file
+            fclose($encrypted_info_file);
+
+            // Let's find the matching line
+            $pattern = "/" . str_replace('/', "\/", $path) . ",(.*)/";
+            if (!(preg_match_all($pattern, $infos, $matches))) {
+                $validator->errors()->add(
+                    'file',
+                    'Unable to find the file\'s data'
+                );
+            }
+
+            // Delete the line
+            $contents = str_replace($matches[0][0] . "\n", '', $infos);
+
+            //Reopen the file to rewite it
+            $encrypted_info_file = fopen(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files/eif.txt", "w+");
+
+            // Rewrite the file
+            fwrite($encrypted_info_file, $contents);
+
+            // Close the file
+            fclose($encrypted_info_file);
+
+            // Delete the file
+            unlink($path);
+        });
+
+        // If something wrong, we return on the form with errors
+        $validator->validate();
 
         $file->delete();
 

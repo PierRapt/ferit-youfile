@@ -6,7 +6,6 @@
                 <form method="GET" action="{{ route('files.download_form', $file->id) }}">
                     @csrf
                     <x-primary-button class="mt-4">{{ __('Download the file') }}</x-primary-button>
-                    <x-input-error :messages="$errors->get('name')" class="mt-2" />
                 </form>
             </div>
             @if (Auth::user()->id == $file->creator->id)
@@ -24,6 +23,7 @@
                     @method('delete')
                     <a :href="route('files.destroy', $file)" onclick="event.preventDefault(); this.closest('form').submit();">
                         <x-danger-button class="mt-4">{{ __('Delete the file') }}</x-danger-button>
+                        <x-input-error :messages="$errors->get('file')" class="mt-2" />
                     </a>
                 </form>
             </div>
