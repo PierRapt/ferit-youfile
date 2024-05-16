@@ -6,6 +6,7 @@ use App\Models\File;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Http\Controllers\FileGestionController;
+use Exception;
 use Illuminate\Support\Facades\Gate;
 
 use function PHPUnit\Framework\isNull;
@@ -287,10 +288,17 @@ class FileController extends Controller
             $pattern = "/encrypted_(.*)/";
             preg_match_all($pattern, $file_name, $matches);
 
-            if (!copy($tmp_file, $request->myfolder . "/" . $matches[1][0])) {
+            try {
+                if (!copy($tmp_file, $request->myfolder . "/" . $matches[1][0])) {
+                    $validator->errors()->add(
+                        'myfolder',
+                        'Impossible to download the file'
+                    );
+                }
+            } catch (Exception $ex) {
                 $validator->errors()->add(
                     'myfolder',
-                    'Impossible to download the file'
+                    $ex->getMessage()
                 );
             }
             /*} else {
@@ -299,18 +307,13 @@ class FileController extends Controller
                     'No file to upload!'
                 );
             }*/
-
-            $validator->errors()->add(
-                'myfolder',
-                'File Uploaded!'
-            );
         });
 
         // If something wrong, we return on the form with errors
         $validator->validate();
 
-        /*return redirect()->route('files.download_form', [
+        return redirect()->route('files.show', [
             'file' => $file,
-        ]);*/
+        ]);
     }
 }

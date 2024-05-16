@@ -62,9 +62,9 @@
     - [x] Migration of tables
         - [x] Update `files` (`nb_download`)
         - [x] Create relations between tables (a user can download many files) 
-    - [ ] File page
-        - [ ] Download the file
-        - [ ] Decrypt the file when download
+    - [x] File page
+        - [x] Download the file
+        - [x] Decrypt the file when download
     - [ ] Profile page
         - [ ] Download history
         
