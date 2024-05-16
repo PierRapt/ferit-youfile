@@ -51,9 +51,4 @@ class User extends Authenticatable
     {
         return $this->hasMany(File::class);
     }
-
-    public function downloads(): HasMany
-    {
-        return $this->hasMany(File::class);
-    }
 }

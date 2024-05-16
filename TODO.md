@@ -58,15 +58,8 @@
 
 
 ### In progress
-- [ ] Download files
-    - [x] Migration of tables
-        - [x] Update `files` (`nb_download`)
-        - [x] Create relations between tables (a user can download many files) 
-    - [x] File page
-        - [x] Download the file
-        - [x] Decrypt the file when download
-    - [ ] Profile page
-        - [ ] Download history
+
+
         
 ### Done
 
@@ -96,5 +89,11 @@
     - [x] File page
         - [x] Button to delete page if owner
     - [x] The file is deleted
-
+- [x] Download files
+    - [x] Migration of tables
+        - [x] Update `files` (`nb_download`)
+        - [x] Create relations between tables (a user can download many files) 
+    - [x] File page
+        - [x] Download the file
+        - [x] Decrypt the file when download
     
