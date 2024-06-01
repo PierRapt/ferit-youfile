@@ -9,22 +9,10 @@
         - [ ] Retrive comments from xml file
         - [ ] Can comment in a xml file
         - [ ] User can edit/delete their own comments
-    
-- [ ] Multi language
-    - [ ] English
-    - [ ] French
-    - [ ] Croatian
-    - [ ] Select Language on root page
-    - [ ] Select Language on navbar
 
 ### In progress
         
-- [ ] Multi language
-    - [x] English
-    - [ ] French
-    - [ ] Croatian
-    - [x] Select Language on root page
-    - [x] Select Language on navbar
+
 
 ### Done
 
@@ -75,4 +63,9 @@
         - [x] Buttons Login and Register
     - [x] Navbar
         - [x] Logo
-    
+- [x] Multi language
+    - [x] English
+    - [x] French
+    - [x] Croatian
+    - [x] Select Language on root page
+    - [x] Select Language on navbar

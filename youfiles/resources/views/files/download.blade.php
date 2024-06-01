@@ -4,7 +4,7 @@
         <form method="GET" action="{{ route('files.download', $file->id) }}" enctype="multipart/form-data">
             @csrf
             <p class="text-gray-800 font-semibold">{{ $file->name }}</p>
-            <label for="myfile">Select a folder where you want to download the file:</label><br>
+            <label for="myfile"> {{ __('Select a folder where you want to download the file:') }}</label><br>
             <input type="text" name="myfolder" /><br>
             <x-input-error :messages="$errors->get('myfolder')" class="mt-2" />
             <div class="mt-8">
