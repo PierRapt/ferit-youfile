@@ -2,16 +2,6 @@
 
 ### Todo
 
-- [ ] User's Profile
-    - [ ] Update `users` (`name`, `description`)
-    - [ ] File page
-        - [ ] Link to user page
-    - [ ] Profile page
-        - [ ] Can edit name and description
-    - [ ] User page
-        - [ ] Display all files uploaded by the user
-        - [ ] Display user's name and description
-
 - [ ] Comments
     - [ ] Migration of tables
         - [ ] Update `files` (`comments_xml`)
@@ -41,8 +31,6 @@
     - [ ] Task scheduling each hour
 
 ### In progress
-
-
         
 ### Done
 
@@ -79,4 +67,13 @@
     - [x] File page
         - [x] Download the file
         - [x] Decrypt the file when download
+- [x] User's Profile
+    - [x] Update `users` (`name`, `description`)
+    - [x] File page
+        - [x] Link to user page
+    - [x] Profile page
+        - [x] Can edit name and description
+    - [x] User page
+        - [x] Display all files uploaded by the user
+        - [x] Display user's name and description
     

@@ -35,7 +35,9 @@
                     <div class="justify-between items-center">
                         <div>
                             <p class="text-gray-800 font-semibold">{{ $file->name }}</p>
-                            <p class="ml-2 text-gray-800">{{ $file->creator->name }}</p>
+                            <x-nav-link :href="route('user', $file->creator)" :active="request()->routeIs('user')">
+                                <p class="ml-2 text-gray-800">{{ $file->creator->name }}</p>
+                            </x-nav-link>
                             <div class="mt-6 bg-gray-100 shadow-sm rounded-lg">
                                 <div class="p-6 space-x-2">
                                     <p class="text-gray-800 font-semibold">{{ $file->nb_download }}

@@ -5,14 +5,16 @@
                 <div class="space-x-2">
                     <p class="text-gray-800">{{ $file->name }}</p>
                 </div>
-                <div>
-                    <h2 class="text-sm text-gray-600">{{ $file->creator->name }}</h2>
-                </div>
-                <div>
-                    <h2 class="text-sm text-gray-800 font-semibold">{{ $file->nb_download }}
-                        @if ($file->nb_download<2) {{ __(' download') }} @else {{ __(' downloads') }} @endif &middot; {{ $file->created_at->format('j M Y') }}</h2>
-                </div>
             </div>
         </div>
     </div>
 </a>
+<div class>
+    <x-nav-link :href="route('user', $file->creator)" :active="request()->routeIs('user')">
+        <h2 class="text-sm text-gray-600">{{ $file->creator->name }}</h2>
+    </x-nav-link>
+</div>
+<div>
+    <h2 class="text-sm text-gray-800 font-semibold">{{ $file->nb_download }}
+        @if ($file->nb_download<2) {{ __(' download') }} @else {{ __(' downloads') }} @endif &middot; {{ $file->created_at->format('j M Y') }}</h2>
+</div>

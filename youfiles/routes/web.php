@@ -22,6 +22,7 @@ require __DIR__ . '/auth.php';
 
 Route::get('/files/download/{id}', [FileController::class, 'download'])->name('files.download');
 Route::get('/files/download_form/{id}', [FileController::class, 'download_form'])->name('files.download_form');
+Route::get('/user/{id}', [ProfileController::class, 'show'])->name('user');
 
 Route::resource('files', FileController::class)
     ->middleware(['auth', 'verified']);
