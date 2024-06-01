@@ -10,7 +10,7 @@ class File extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'description', 'link', 'nb_download'];
+    protected $fillable = ['name', 'description', 'link', 'nb_download', 'comments_xml'];
 
     public function creator(): BelongsTo
     {

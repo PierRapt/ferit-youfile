@@ -2,17 +2,15 @@
 
 ### Todo
 
+### In progress
+        
 - [ ] Comments
-    - [ ] Migration of tables
-        - [ ] Update `files` (`comments_xml`)
+    - [x] Migration of tables
+        - [x] Update `files` (`comments_xml`)
     - [ ] File page
         - [ ] Retrive comments from xml file
         - [ ] Can comment in a xml file
         - [ ] User can edit/delete their own comments
-
-### In progress
-        
-
 
 ### Done
 

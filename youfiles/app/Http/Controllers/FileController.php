@@ -8,7 +8,9 @@ use Illuminate\Support\Facades\Validator;
 use App\Http\Controllers\FileGestionController;
 use Exception;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Collection;
 
+use function PHPUnit\Framework\isEmpty;
 use function PHPUnit\Framework\isNull;
 
 class FileController extends Controller
@@ -65,7 +67,8 @@ class FileController extends Controller
         $validate = [
             'name' => $request->name,
             'description' => $request->description,
-            'link' => str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files/encrypted_" . $file_name
+            'link' => str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files/encrypted_" . $file_name,
+            'comments_xml' => " ",
         ];
 
         // Encrypt and store the file
@@ -99,7 +102,39 @@ class FileController extends Controller
         }
 
         // Create the eloquent relation
-        $request->user()->files()->create($validate);
+        $file = $request->user()->files()->create($validate);
+
+        //Create comments file
+        $validator->after(function ($validator) use ($file) {
+
+            //The path where all the files are stored
+            $path = str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/xml/" . $file->id . "_comments.xml";
+
+            // Save infos in a file for future decryption
+            if (!($xml_comments_file = fopen($path, "a+"))) {
+                $validator->errors()->add(
+                    'file',
+                    'Unable to create the xml file for comments.'
+                );
+            }
+
+            //Save the infos
+            fwrite($xml_comments_file, "<?xml version='1.0' encoding='UTF-8'?>\n<dataset>\n\n</dataset>");
+
+            //Close the file
+            fclose($xml_comments_file);
+        });
+
+        // If something wrong, we return on the form with errors
+        if ($validator->fails()) {
+            return redirect(route('files.create'))
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        $file->comments_xml = str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/xml/" . $file->id . "_comments.xml";
+        // Update the eloquent relation
+        $file->save();
 
         // Redirect to home
         return redirect(route('files.index'));
@@ -110,8 +145,64 @@ class FileController extends Controller
      */
     public function show(file $file)
     {
+        // If error occure 
+        $error = "";
+        //Retrive comments
+
+        //The file path as an array
+        $file_array = explode("/", $file->comments_xml);
+        //The name of the file
+        $file_name = $file_array[array_key_last($file_array)];
+
+        //We check that the file has the correct extention
+        if (explode(".", $file_name)[1] != "xml") {
+            $error = "Expected an .xml file, found a ." . explode(".", $file_name)[1];
+        }
+
+        //Try to load the file
+        if (!($xml = simplexml_load_file($file->comments_xml))) {
+            $error = "Impossible to open the file " . $file->comments_xml;
+        }
+
+        //The array in which we store the data
+        $comments = [];
+
+        //Iteration through all the comments in the xml
+        foreach ($xml->comment as $comment) {
+            //The array for one comment
+            $comment_data = [];
+
+            //We store each information in the array
+            $comment_data['id'] = $comment->id;
+            $comment_data['user_id'] = $comment->user_id;
+            $comment_data['text'] = $comment->text;
+            $comment_data['date'] = $comment->date;
+
+            $subcomments = [];
+            //Iteration through all the sub comments in the xml
+            foreach ($comment->subcomment as $subcomment) {
+                //The array for one comment
+                $subcomment_data = [];
+
+                //We store each information in the array
+                $subcomment_data['user_id'] = $subcomment->id;
+                $subcomment_data['text'] = $subcomment->text;
+
+                $subcomments[] = $subcomment_data;
+            }
+
+            $subcomments = new Collection($subcomments);
+            $comment_data['subcomments'] = $subcomment;
+
+            //Add the comment data in the data list
+            $comments[] = $comment_data;
+        }
+        $comments = new Collection($comments);
+
         return view('files.show', [
             'file' => $file,
+            'comments' => $comments,
+            'error' => $error,
         ]);
     }
 
@@ -195,8 +286,8 @@ class FileController extends Controller
             }
         }
 
-        // Create the eloquent relation
-        $request->user()->files()->update($validate);
+        // Update the eloquent relation
+        $file->fill($validate)->save();
 
         // Redirect to home
         return redirect(route('files.index'));
@@ -374,6 +465,72 @@ class FileController extends Controller
         $validator->validate();
 
         $file->increment('nb_download');
+
+        return redirect()->route('files.show', [
+            'file' => $file,
+        ]);
+    }
+
+    /**
+     * Add a comment
+     */
+    public function comment(Request $request, int $file_id)
+    {
+        $file = File::find($file_id);
+
+        // If an error occure
+        $error = "";
+
+        // All the validations
+        $validator = Validator::make(
+            $request->all(),
+            [
+                'comment' => 'required|string|max:1023',
+            ]
+        );
+
+        // If something wrong, we return on the form with errors
+        $validator->validate();
+
+        $validator->after(function ($validator) use ($file, $request) {
+            //The path where all the files are stored
+            $path = $file->comments_xml;
+
+            // Save infos in a file for future decryption
+            if (!($xml_comments_file = fopen($path, "r"))) {
+                $validator->errors()->add(
+                    'file',
+                    'Unable to find the xml file for comments.'
+                );
+            }
+
+            $infos = str_replace(['\\', '/', '?', '<'], ['\\\\', '\/', '\?', '<\\ '], fread($xml_comments_file, filesize($path)));
+            fclose($xml_comments_file);
+            $pattern = "/<\ dataset>(.*)?<\ \/dataset>/";
+            if (!(preg_match_all($pattern, $infos, $matches))) {
+                $error = "Unable to find the file's data";
+            }
+
+            if (isEmpty($matches[0])) {
+                $matches[0] = [""];
+            }
+
+            // Save infos in a file for future decryption
+            if (!($xml_comments_file = fopen($path, "w"))) {
+                $validator->errors()->add(
+                    'file',
+                    'Unable to find the xml file for comments.'
+                );
+            }
+            //Save the infos
+            fwrite($xml_comments_file, "<?xml version='1.0' encoding='UTF-8'?>\n<dataset>\n<id>\n" . $request->new_id . "\n</id>\n<user_id>\n" . $request->user()->id . "\n</user_id>\n<date>\n" . date('Y-m-d') . "\n</date>\n<text>\n" . $request->comment . "\n</text>\n<subcomments>\n</subcomments>" . $matches[0][0] . "\n</dataset>");
+
+            //Close the file
+            fclose($xml_comments_file);
+        });
+
+        // If something wrong, we return on the form with errors
+        $validator->validate();
 
         return redirect()->route('files.show', [
             'file' => $file,
