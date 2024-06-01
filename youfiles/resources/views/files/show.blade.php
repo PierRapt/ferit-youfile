@@ -38,8 +38,9 @@
                             <p class="ml-2 text-gray-800">{{ $file->creator->name }}</p>
                             <div class="mt-6 bg-gray-100 shadow-sm rounded-lg">
                                 <div class="p-6 space-x-2">
-                                    <p class="text-gray-800 font-semibold">{{ $file->created_at->format('j M Y, g:i a') }}</p>
-                                    <p class="text-gray-800">{{ $file->description }}</p>
+                                    <p class="text-gray-800 font-semibold">{{ $file->nb_download }}
+                                        @if ($file->nb_download<2) {{ __(' download') }} @else {{ __(' downloads') }} @endif &middot; {{ $file->created_at->format('j M Y') }}</p>
+                                            <p class="text-gray-800">{{ $file->description }}</p>
                                 </div>
                             </div>
                         </div>

@@ -373,6 +373,8 @@ class FileController extends Controller
         // If something wrong, we return on the form with errors
         $validator->validate();
 
+        $file->increment('nb_download');
+
         return redirect()->route('files.show', [
             'file' => $file,
         ]);

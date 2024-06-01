@@ -40,23 +40,6 @@
     - [ ] ZIP the .txt file
     - [ ] Task scheduling each hour
 
---- If time ---
-
-- [ ] Following
-    - [ ] Migration of tables
-            - [ ] Create relations between tables (a user can follow many user) 
-    - [ ] User page
-        - [ ] Can follow a user
-        - [ ] Display all users followed by the user
-
-- [ ] Notifications
-- [ ] Pictures profile and files
-- [ ] Folders
-- [ ] Search option
-- [ ] Filters
-- [ ] Appareance (Dark/Light)
-
-
 ### In progress
 
 
