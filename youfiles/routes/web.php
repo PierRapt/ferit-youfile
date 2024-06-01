@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\LocalController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -26,3 +27,5 @@ Route::get('/user/{id}', [ProfileController::class, 'show'])->name('user');
 
 Route::resource('files', FileController::class)
     ->middleware(['auth', 'verified']);
+
+Route::get('/langue/{lang}', [LocalController::class, 'setLocale'])->name('langue');

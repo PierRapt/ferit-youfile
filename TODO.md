@@ -17,16 +17,14 @@
     - [ ] Select Language on root page
     - [ ] Select Language on navbar
 
-- [ ] Backup for the db
-    - [ ] Create a script that backup the DB
-    - [ ] Save the backup in a .txt file
-    - [ ] Print correct data in the file
-    - [ ] ZIP the .txt file
-    - [ ] Task scheduling each hour
-
 ### In progress
         
-
+- [ ] Multi language
+    - [x] English
+    - [ ] French
+    - [ ] Croatian
+    - [x] Select Language on root page
+    - [x] Select Language on navbar
 
 ### Done
 
