@@ -9,12 +9,6 @@
         - [ ] Retrive comments from xml file
         - [ ] Can comment in a xml file
         - [ ] User can edit/delete their own comments
-
-- [ ] Style
-    - [ ] Root Page
-        - [ ] Buttons Login and Register
-    - [ ] Navbar
-        - [ ] Logo
     
 - [ ] Multi language
     - [ ] English
@@ -32,6 +26,12 @@
 
 ### In progress
         
+- [ ] Style
+    - [ ] Root Page
+        - [ ] Buttons Login and Register
+    - [x] Navbar
+        - [x] Logo
+
 ### Done
 
 - [x] New Laravel name `youfiles`
