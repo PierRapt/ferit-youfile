@@ -26,11 +26,7 @@
 
 ### In progress
         
-- [ ] Style
-    - [ ] Root Page
-        - [ ] Buttons Login and Register
-    - [x] Navbar
-        - [x] Logo
+
 
 ### Done
 
@@ -76,4 +72,9 @@
     - [x] User page
         - [x] Display all files uploaded by the user
         - [x] Display user's name and description
+- [x] Style
+    - [x] Root Page
+        - [x] Buttons Login and Register
+    - [x] Navbar
+        - [x] Logo
     
