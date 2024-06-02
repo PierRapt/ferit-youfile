@@ -25,6 +25,8 @@ Route::get('/files/download/{id}', [FileController::class, 'download'])->name('f
 Route::get('/files/download_form/{id}', [FileController::class, 'download_form'])->name('files.download_form');
 Route::get('/user/{id}', [ProfileController::class, 'show'])->name('user');
 Route::put('/files/comment/{file_id}', [FileController::class, 'comment'])->name('files.comment');
+Route::put('/files/comment/{file_id}/{comment_id}', [FileController::class, 'subcomment'])->name('files.subcomment');
+Route::delete('/files/comment_destroy/{file_id}/{id}', [FileController::class, 'comment_destroy'])->name('files.comment_destroy');
 
 Route::resource('files', FileController::class)
     ->middleware(['auth', 'verified']);

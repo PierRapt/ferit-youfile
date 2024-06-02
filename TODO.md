@@ -8,9 +8,9 @@
     - [x] Migration of tables
         - [x] Update `files` (`comments_xml`)
     - [ ] File page
-        - [ ] Retrive comments from xml file
-        - [ ] Can comment in a xml file
-        - [ ] User can edit/delete their own comments
+        - [x] Retrive comments from xml file
+        - [x] Can comment in a xml file
+        - [ ] User can delete their own comments
 
 ### Done
 

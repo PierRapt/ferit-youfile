@@ -9,7 +9,7 @@ use App\Http\Controllers\FileGestionController;
 use Exception;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Collection;
-
+use App\Models\User;
 use function PHPUnit\Framework\isEmpty;
 use function PHPUnit\Framework\isNull;
 
@@ -119,7 +119,7 @@ class FileController extends Controller
             }
 
             //Save the infos
-            fwrite($xml_comments_file, "<?xml version='1.0' encoding='UTF-8'?>\n<dataset>\n\n</dataset>");
+            fwrite($xml_comments_file, "<?xml version='1.0' encoding='UTF-8'?>\n<dataset>\n</dataset>");
 
             //Close the file
             fclose($xml_comments_file);
@@ -171,10 +171,9 @@ class FileController extends Controller
         foreach ($xml->comment as $comment) {
             //The array for one comment
             $comment_data = [];
-
             //We store each information in the array
             $comment_data['id'] = $comment->id;
-            $comment_data['user_id'] = $comment->user_id;
+            $comment_data['user'] = User::find($comment->user_id);
             $comment_data['text'] = $comment->text;
             $comment_data['date'] = $comment->date;
 
@@ -185,24 +184,33 @@ class FileController extends Controller
                 $subcomment_data = [];
 
                 //We store each information in the array
-                $subcomment_data['user_id'] = $subcomment->id;
+                $subcomment_data['id'] = $subcomment->id;
+                $subcomment_data['user'] = User::find($subcomment->user_id);
                 $subcomment_data['text'] = $subcomment->text;
+                $subcomment_data['date'] = $subcomment->date;
 
                 $subcomments[] = $subcomment_data;
             }
 
             $subcomments = new Collection($subcomments);
-            $comment_data['subcomments'] = $subcomment;
+            $comment_data['subcomments'] = $subcomments;
 
             //Add the comment data in the data list
             $comments[] = $comment_data;
         }
+
         $comments = new Collection($comments);
+
+        $reply_id = -1;
+        if ($xml->reply_id) {
+            $reply_id = $xml->reply_id;
+        }
 
         return view('files.show', [
             'file' => $file,
             'comments' => $comments,
             'error' => $error,
+            'reply_id' => $reply_id,
         ]);
     }
 
@@ -485,7 +493,7 @@ class FileController extends Controller
         $validator = Validator::make(
             $request->all(),
             [
-                'comment' => 'required|string|max:1023',
+                'comment' => 'string|max:1023',
             ]
         );
 
@@ -496,37 +504,138 @@ class FileController extends Controller
             //The path where all the files are stored
             $path = $file->comments_xml;
 
-            // Save infos in a file for future decryption
-            if (!($xml_comments_file = fopen($path, "r"))) {
+            //Try to load the file
+            if (!($xml = simplexml_load_file($file->comments_xml))) {
                 $validator->errors()->add(
-                    'file',
-                    'Unable to find the xml file for comments.'
+                    'comment',
+                    "Impossible to open the file " . $file->comments_xml
                 );
             }
 
-            $infos = str_replace(['\\', '/', '?', '<'], ['\\\\', '\/', '\?', '<\\ '], fread($xml_comments_file, filesize($path)));
-            fclose($xml_comments_file);
-            $pattern = "/<\ dataset>(.*)?<\ \/dataset>/";
-            if (!(preg_match_all($pattern, $infos, $matches))) {
-                $error = "Unable to find the file's data";
+            if ($xml->reply_id) {
+                unset($xml->reply_id[0]);
             }
 
-            if (isEmpty($matches[0])) {
-                $matches[0] = [""];
+            if (isset($request->comment)) {
+                $comment = $xml->addChild('comment');
+                $comment->addChild('id', $request->new_id);
+                $comment->addChild('user_id', $request->user()->id);
+                $comment->addChild('date', date('Y-m-d'));
+                $comment->addChild('text', $request->comment);
+            } elseif (isset($request->reply_id)) {
+                $xml->addChild('reply_id', $request->reply_id);
             }
 
-            // Save infos in a file for future decryption
-            if (!($xml_comments_file = fopen($path, "w"))) {
+            $xml->asXML($path);
+        });
+
+        // If something wrong, we return on the form with errors
+        $validator->validate();
+
+        return redirect()->route('files.show', [
+            'file' => $file,
+        ]);
+    }
+
+    /**
+     * Add a subcomment
+     */
+    public function subcomment(Request $request, int $file_id, int $comment_id)
+    {
+        $file = File::find($file_id);
+
+        // If an error occure
+        $error = "";
+
+        // All the validations
+        $validator = Validator::make(
+            $request->all(),
+            [
+                'subcomment' => 'string|max:1023',
+            ]
+        );
+
+        // If something wrong, we return on the form with errors
+        $validator->validate();
+
+        $validator->after(function ($validator) use ($file, $request, $comment_id) {
+            //The path where all the files are stored
+            $path = $file->comments_xml;
+
+            //Try to load the file
+            if (!($xml = simplexml_load_file($file->comments_xml))) {
                 $validator->errors()->add(
-                    'file',
-                    'Unable to find the xml file for comments.'
+                    'comment',
+                    "Impossible to open the file " . $file->comments_xml
                 );
             }
-            //Save the infos
-            fwrite($xml_comments_file, "<?xml version='1.0' encoding='UTF-8'?>\n<dataset>\n<id>\n" . $request->new_id . "\n</id>\n<user_id>\n" . $request->user()->id . "\n</user_id>\n<date>\n" . date('Y-m-d') . "\n</date>\n<text>\n" . $request->comment . "\n</text>\n<subcomments>\n</subcomments>" . $matches[0][0] . "\n</dataset>");
 
-            //Close the file
-            fclose($xml_comments_file);
+            if ($xml->reply_id) {
+                unset($xml->reply_id[0]);
+            }
+
+            if (isset($request->subcomment)) {
+                foreach ($xml->comment as $comment) {
+                    if ($comment->id == $comment_id) {
+                        $subcomment = $comment->addChild('subcomment');
+                        $subcomment->addChild('id', $request->new_id);
+                        $subcomment->addChild('user_id', $request->user()->id);
+                        $subcomment->addChild('date', date('Y-m-d'));
+                        $subcomment->addChild('text', $request->subcomment);
+                    }
+                }
+            } elseif (isset($request->reply_id)) {
+                $xml->addChild('reply_id', $request->reply_id);
+            }
+            $xml->asXML($path);
+        });
+
+        // If something wrong, we return on the form with errors
+        $validator->validate();
+
+        return redirect()->route('files.show', [
+            'file' => $file,
+        ]);
+    }
+
+    /**
+     * Delete a comment
+     */
+    public function comment_destroy(Request $request, int $file_id, int $id)
+    {
+        $file = File::find($file_id);;
+
+
+        // All the validations
+        $validator = Validator::make(
+            $request->all(),
+            []
+        );
+
+        // If something wrong, we return on the form with errors
+        $validator->validate();
+
+        $validator->after(function ($validator) use ($file, $id) {
+            //The path where all the files are stored
+            $path = $file->comments_xml;
+
+            //Try to load the file
+            if (!($xml = simplexml_load_file($file->comments_xml))) {
+                $validator->errors()->add(
+                    'comment',
+                    "Impossible to open the file " . $file->comments_xml
+                );
+            }
+            var_dump($xml);
+            exit();
+
+            foreach ($xml->comment as $comment) {
+                if ($comment->id = $id) {
+                    unset($xml->comment[0]);
+                }
+            }
+
+            $xml->asXML($path);
         });
 
         // If something wrong, we return on the form with errors
