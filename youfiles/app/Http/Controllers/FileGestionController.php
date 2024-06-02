@@ -176,7 +176,7 @@ class FileGestionController extends Controller
         fclose($encrypted_info_file);
 
         // Let's find the matching line
-        $pattern = "/" . str_replace('/', "\/", $path) . ",(.*)/";
+        $pattern = "/" . floatval($file->id) . ",(.*)/";
         if (!(preg_match_all($pattern, $infos, $matches))) {
             echo "<p>Unable to find the file's data</p>";
             return false;
