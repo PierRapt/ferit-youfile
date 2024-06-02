@@ -364,6 +364,9 @@ class FileController extends Controller
 
             // Delete the file
             unlink($path);
+
+            // Delete the comments
+            unlink($file->comments_xml);
         });
 
         // If something wrong, we return on the form with errors
@@ -626,12 +629,63 @@ class FileController extends Controller
                     "Impossible to open the file " . $file->comments_xml
                 );
             }
-            var_dump($xml);
-            exit();
 
             foreach ($xml->comment as $comment) {
                 if ($comment->id = $id) {
-                    unset($xml->comment[0]);
+                    unset($comment[0]);
+                    break;
+                }
+            }
+
+            $xml->asXML($path);
+        });
+
+        // If something wrong, we return on the form with errors
+        $validator->validate();
+
+        return redirect()->route('files.show', [
+            'file' => $file,
+        ]);
+    }
+
+    /**
+     * Delete a subcomment
+     */
+    public function subcomment_destroy(Request $request, int $file_id, int $comment_id, int $id)
+    {
+        $file = File::find($file_id);;
+
+
+        // All the validations
+        $validator = Validator::make(
+            $request->all(),
+            []
+        );
+
+        // If something wrong, we return on the form with errors
+        $validator->validate();
+
+        $validator->after(function ($validator) use ($file, $comment_id, $id) {
+            //The path where all the files are stored
+            $path = $file->comments_xml;
+
+            //Try to load the file
+            if (!($xml = simplexml_load_file($file->comments_xml))) {
+                $validator->errors()->add(
+                    'comment',
+                    "Impossible to open the file " . $file->comments_xml
+                );
+            }
+
+            foreach ($xml->comment as $comment) {
+                if ($comment->id = $comment_id) {
+                    foreach ($comment->subcomment as $subcomment) {
+                        if ($subcomment->id = $id) {
+                            unset($subcomment[0]);
+                            break;
+                        }
+                    }
+                    break;
                 }
             }
 

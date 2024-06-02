@@ -3,14 +3,6 @@
 ### Todo
 
 ### In progress
-        
-- [ ] Comments
-    - [x] Migration of tables
-        - [x] Update `files` (`comments_xml`)
-    - [ ] File page
-        - [x] Retrive comments from xml file
-        - [x] Can comment in a xml file
-        - [ ] User can delete their own comments
 
 ### Done
 
@@ -67,3 +59,10 @@
     - [x] Croatian
     - [x] Select Language on root page
     - [x] Select Language on navbar
+- [x] Comments
+    - [x] Migration of tables
+        - [x] Update `files` (`comments_xml`)
+    - [X] File page
+        - [x] Retrive comments from xml file
+        - [x] Can comment in a xml file
+        - [x] User can delete their own comments

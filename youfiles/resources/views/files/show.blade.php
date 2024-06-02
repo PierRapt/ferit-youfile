@@ -51,33 +51,35 @@
             </div>
         </div>
         <!-- Comment section -->
-        <div class="p-6 flex space-x-2">
+        <div class="flex space-x-2">
             <div class="flex-1">
                 <div class="justify-between items-center">
-                    @if ($error != "")
-                    <p class="text-sm text-red-600 space-y-1">$error</p>
-                    @else
-                    <!-- Comment count-->
-                    <div class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium leading-5 text-gray-500 ">
-                        {{ __('Comments: ')}} {{ sizeof($comments) }}
+                    <div class="p-8">
+                        @if ($error != "")
+                        <p class="text-sm text-red-600 space-y-1">$error</p>
+                        @else
+                        <!-- Comment count-->
+                        <div class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium leading-5 text-gray-500 ">
+                            {{ __('Comments: ')}} {{ sizeof($comments) }}
+                        </div>
+                        <form class="flex" method="post" action="{{ route('files.comment', $file->id)}}" enctype="multipart/form-data">
+                            @csrf
+                            @method('put')
+                            <div class="px-50 max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+                                <!-- Text -->
+                                <textarea name="comment" placeholder="{{ __('Add a comment...') }}" class="block w-full border-gray-500 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 rounded-md shadow-sm mt-2 bg-gray-300">{{ old('comment') }}</textarea>
+                                <x-input-error :messages="$errors->get('comment')" class="mt-2" />
+                            </div>
+                            <input type='hidden' , name="new_id" value="{{ $comments->max('id')+1 }}" />
+                            <div class="p-8">
+                                <!-- Publish button -->
+                                <x-primary-button>{{ __('Publish') }}</x-primary-button>
+                            </div>
+                        </form>
                     </div>
-                    <form class="flex" method="post" action="{{ route('files.comment', $file->id)}}" enctype="multipart/form-data">
-                        @csrf
-                        @method('put')
-                        <div class="px-50 max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-                            <!-- Text -->
-                            <textarea name="comment" placeholder="{{ __('Add a comment...') }}" class="block w-full border-gray-500 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 rounded-md shadow-sm mt-2 bg-gray-300">{{ old('comment') }}</textarea>
-                            <x-input-error :messages="$errors->get('comment')" class="mt-2" />
-                        </div>
-                        <input type='hidden' , name="new_id" value="{{ $comments->max('id')+1 }}" />
-                        <div class="p-8">
-                            <!-- Publish button -->
-                            <x-primary-button>{{ __('Publish') }}</x-primary-button>
-                        </div>
-                    </form>
                     <!-- Comment list -->
                     @foreach($comments as $comment)
-                    <div class="p-5">
+                    <div class="px-5">
                         <div class="flex">
                             <div>
                                 <div>
@@ -160,7 +162,7 @@
                                 {{ __('Replies: ')}} {{ sizeof($comment['subcomments']) }}
                             </div>
                             @foreach($comment['subcomments'] as $subcomment)
-                            <div class="px-5 flex">
+                            <div class="px-5 py-2 flex">
                                 <div>
                                     <div>
                                         <x-nav-link :href="route('user', $subcomment['user'])" :active="request()->routeIs('user')">
@@ -185,10 +187,10 @@
                                         <x-slot name="content">
                                             <!-- Delete Comment -->
                                             @if ($subcomment['user']->is(auth()->user()))
-                                            <form method="POST" action="{{ route('files.comment_destroy', [$file->id, $comment['id']]) }}">
+                                            <form method="POST" action="{{ route('files.subcomment_destroy', [$file->id, $comment['id'], $subcomment['id']]) }}">
                                                 @csrf
                                                 @method('delete')
-                                                <x-dropdown-link :href="route('files.comment_destroy', [$file->id, $comment['id']])" onclick="event.preventDefault(); this.closest('form').submit();">
+                                                <x-dropdown-link :href="route('files.subcomment_destroy', [$file->id, $comment['id'], $subcomment['id']])" onclick="event.preventDefault(); this.closest('form').submit();">
                                                     {{ __('Delete') }}
                                                 </x-dropdown-link>
                                             </form>
