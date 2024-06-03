@@ -6,66 +6,6 @@ use Illuminate\Http\UploadedFile;
 
 class FileGestionController extends Controller
 {
-    /**
-     * Check if there is an error while upload the file
-     * 
-     * @param array $file An array with infos about the file (from $_FILES)
-     * 
-     * @return boll If no error
-     */
-    function is_uploaded_correctly($file)
-    {
-        $phpFileUploadErrors = array(
-            0 => 'There is no error, the file uploaded with success',
-            1 => 'The uploaded file exceeds the upload_max_filesize directive in php.ini',
-            2 => 'The uploaded file exceeds the MAX_FILE_SIZE directive that was specified in the HTML form',
-            3 => 'The uploaded file was only partially uploaded',
-            4 => 'No file was uploaded',
-            6 => 'Missing a temporary folder',
-            7 => 'Failed to write file to disk.',
-            8 => 'A PHP extension stopped the file upload.',
-        );
-        echo "<p>" . $phpFileUploadErrors[$file];
-        return ($file['error'] == 0);
-    }
-
-    /**
-     * Script that upload a pdf, png or jpeg file
-     * 
-     * @param array $file An array with infos about the file (from $_FILES)
-     * 
-     * @return string|false the path to the file in the server or false if something went wrong
-     */
-    function upload_file($file)
-    {
-
-        //Get the file name
-        $file_name = $file['name'];
-
-        //Get the file extention
-        $file_extention = explode('.', $file_name)[1];
-
-        //Check that the extention is correct
-        switch ($file_extention) {
-            case "pdf":
-            case "jpeg":
-            case "jpg":
-            case "png":
-                echo "<p>Upload the " . $file_name . " file!</p>";
-                break;
-            default:
-                echo "<p>The file extention should be a .pdf, .jpeg or .png, not a ." . $file_extention . " extention!</p>";
-                return false;
-        }
-
-        $upload_path = str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files/" . $file_name;
-
-        if (!move_uploaded_file($file['tmp_name'], $upload_path)) {
-            echo "<p>Cannot upload the " . $file_name . " file!</p>";
-            return false;
-        }
-        return $upload_path;
-    }
 
     /**
      * Script that encrypt a file
@@ -145,58 +85,5 @@ class FileGestionController extends Controller
         file_put_contents($tmp_upload_path, $data);
 
         return $tmp_upload_path;
-    }
-
-    /**
-     * Delete a file from the server
-     * 
-     * @param string $file the name of the file to be deleted
-     * 
-     * @return bool if nothing wrong happend
-     */
-    function delete_file($file)
-    {
-        $path = str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files/" . $file;
-
-        // Check if the file exist
-        if (!file_exists($path)) {
-            echo "<p>Cannot find the file " . $path . "</p>";
-            return false;
-        }
-
-        if (!($encrypted_info_file = fopen(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files/eif.txt", "a+"))) {
-            echo "<p>Unable to open the data of the file</p>";
-            return false;
-        }
-
-        //Read the infos
-        $infos = fread($encrypted_info_file, filesize(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files/eif.txt"));
-
-        // Close the file
-        fclose($encrypted_info_file);
-
-        // Let's find the matching line
-        $pattern = "/" . floatval($file->id) . ",(.*)/";
-        if (!(preg_match_all($pattern, $infos, $matches))) {
-            echo "<p>Unable to find the file's data</p>";
-            return false;
-        }
-
-        // Delete the line
-        $contents = str_replace($matches[0][0] . "\n", '', $infos);
-
-        //Reopen the file to rewite it
-        $encrypted_info_file = fopen(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files/eif.txt", "w+");
-
-        // Rewrite the file
-        fwrite($encrypted_info_file, $contents);
-
-        // Close the file
-        fclose($encrypted_info_file);
-
-        // Delete the file
-        unlink($path);
-
-        return true;
     }
 }

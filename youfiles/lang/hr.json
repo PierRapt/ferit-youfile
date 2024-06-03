@@ -48,5 +48,13 @@
     "Welcome, ": "Dobrodošli,",
     "Download the file": "Preuzmite datoteku",
     "Edit the file": "Uredite datoteku",
-    "Delete the file": "Izbrišite datoteku"
+    "Delete the file": "Izbrišite datoteku",
+    "Unable to open the data of the file": "Nije moguće otvoriti podatke datoteke",
+    "Unable to save the file data.": "Nije moguće spremiti podatke datoteke.",
+    "Unable to create the xml file for comments.": "Nije moguće stvoriti xml datoteku za komentare.",
+    "Expected an .xml file, found a .": "Očekivana .xml datoteka, pronađena .",
+    "Impossible to open the file ": "Nije moguće otvoriti datoteku ",
+    "Cannot find the file ": "Ne mogu pronaći datoteku ",
+    "Unable to find the file data": "Nije moguće pronaći podatke datoteke",
+    "Impossible to download the file": "Nije moguće preuzeti datoteku"
 }

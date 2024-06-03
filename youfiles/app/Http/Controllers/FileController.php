@@ -12,6 +12,7 @@ use Illuminate\Support\Collection;
 use App\Models\User;
 use function PHPUnit\Framework\isEmpty;
 use function PHPUnit\Framework\isNull;
+use Illuminate\Support\Facades\Auth;
 
 class FileController extends Controller
 {
@@ -90,32 +91,34 @@ class FileController extends Controller
                 if (!($encrypted_info_file = fopen(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files/eif.txt", "a+"))) {
                     $validator->errors()->add(
                         'file',
-                        'Unable to open the data of the file'
+                        __("Unable to open the data of the file")
                     );
                 }
 
-                //Read the infos
-                $infos = fread($encrypted_info_file, filesize(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files/eif.txt"));
-
-                // Close the file
-                fclose($encrypted_info_file);
-
-                // Let's find the matching line
-                $pattern = "/" . floatval($file_db->id) . ",(.*)/";
-                preg_match_all($pattern, $infos, $matches);
-
-                if (!isNull($matches[0])) {
-                    // Delete the line
-                    $contents = str_replace($matches[0][0] . "\n", '', $infos);
-
-                    //Reopen the file to rewite it
-                    $encrypted_info_file = fopen(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files/eif.txt", "a+");
-
-                    // Rewrite the file
-                    fwrite($encrypted_info_file, $contents);
+                if (filesize(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files/eif.txt") > 0) {
+                    //Read the infos
+                    $infos = fread($encrypted_info_file, filesize(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files/eif.txt"));
 
                     // Close the file
                     fclose($encrypted_info_file);
+
+                    // Let's find the matching line
+                    $pattern = "/" . floatval($file_db->id) . ",(.*)/";
+                    preg_match_all($pattern, $infos, $matches);
+
+                    if (!isNull($matches[0])) {
+                        // Delete the line
+                        $contents = str_replace($matches[0][0] . "\n", '', $infos);
+
+                        //Reopen the file to rewite it
+                        $encrypted_info_file = fopen(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files/eif.txt", "a+");
+
+                        // Rewrite the file
+                        fwrite($encrypted_info_file, $contents);
+
+                        // Close the file
+                        fclose($encrypted_info_file);
+                    }
                 }
             }
             // Check if the file exist
@@ -135,7 +138,7 @@ class FileController extends Controller
             if (!($encrypted_info_file = fopen($path . "/eif.txt", "a+"))) {
                 $validator->errors()->add(
                     'file',
-                    'Unable to save the file\'s data.'
+                    __("Unable to save the file data.")
                 );
             }
 
@@ -164,7 +167,7 @@ class FileController extends Controller
             if (!($xml_comments_file = fopen($path, "a+"))) {
                 $validator->errors()->add(
                     'file',
-                    'Unable to create the xml file for comments.'
+                    __("Unable to create the xml file for comments.")
                 );
             }
 
@@ -207,12 +210,12 @@ class FileController extends Controller
 
         //We check that the file has the correct extention
         if (explode(".", $file_name)[1] != "xml") {
-            $error = "Expected an .xml file, found a ." . explode(".", $file_name)[1];
+            $error = __("Expected an .xml file, found a .") . explode(".", $file_name)[1];
         }
 
         //Try to load the file
         if (!($xml = simplexml_load_file($file->comments_xml))) {
-            $error = "Impossible to open the file " . $file->comments_xml;
+            $error = __("Impossible to open the file ") . $file->comments_xml;
         }
 
         //The array in which we store the data
@@ -322,14 +325,14 @@ class FileController extends Controller
             if (!file_exists($path)) {
                 $validator->errors()->add(
                     'file',
-                    'Cannot find the file ' . $path
+                    __("Cannot find the file ") . $path
                 );
             }
 
             if (!($encrypted_info_file = fopen(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files/eif.txt", "a+"))) {
                 $validator->errors()->add(
                     'file',
-                    'Unable to open the data of the file'
+                    __("Unable to open the data of the file")
                 );
             }
 
@@ -344,7 +347,7 @@ class FileController extends Controller
             if (!(preg_match_all($pattern, $infos, $matches))) {
                 $validator->errors()->add(
                     'file',
-                    'Unable to find the file\'s data'
+                    __("Unable to find the file data")
                 );
             }
 
@@ -375,7 +378,7 @@ class FileController extends Controller
             if (!($encrypted_info_file = fopen($path . "/eif.txt", "a+"))) {
                 $validator->errors()->add(
                     'file',
-                    'Unable to save the file\'s data.'
+                    __("Unable to save the file data.")
                 );
             }
 
@@ -425,14 +428,14 @@ class FileController extends Controller
         if (!file_exists($path)) {
             $validator->errors()->add(
                 'file',
-                'Cannot find the file ' . $path
+                __("Cannot find the file ") . $path
             );
         }
 
         if (!($encrypted_info_file = fopen(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']) . "/../resources/files/eif.txt", "a+"))) {
             $validator->errors()->add(
                 'file',
-                'Unable to open the data of the file'
+                __("Unable to open the data of the file")
             );
         }
 
@@ -447,7 +450,7 @@ class FileController extends Controller
         if (!(preg_match_all($pattern, $infos, $matches))) {
             $validator->errors()->add(
                 'file',
-                'Unable to find the file\'s data'
+                __("Unable to find the file data")
             );
         }
 
@@ -521,7 +524,7 @@ class FileController extends Controller
         if (!($encrypted_info_file = fopen($path . "/eif.txt", "a+"))) {
             $validator->errors()->add(
                 'myfolder',
-                'Unable to open the data of the file'
+                __("Unable to open the data of the file")
             );
         }
 
@@ -533,7 +536,7 @@ class FileController extends Controller
         if (!(preg_match_all($pattern, $infos, $matches))) {
             $validator->errors()->add(
                 'myfolder',
-                'Unable to find the file\'s data'
+                __("Unable to find the file data")
             );
         }
         /*$validator->errors()->add(
@@ -556,7 +559,7 @@ class FileController extends Controller
             if (!copy($tmp_file, $request->myfolder . "/" . $matches[1][0])) {
                 $validator->errors()->add(
                     'myfolder',
-                    'Impossible to download the file'
+                    __("Impossible to download the file")
                 );
             }
         } catch (Exception $ex) {
@@ -612,7 +615,7 @@ class FileController extends Controller
         if (!($xml = simplexml_load_file($file->comments_xml))) {
             $validator->errors()->add(
                 'comment',
-                "Impossible to open the file " . $file->comments_xml
+                __("Impossible to open the file ") . $file->comments_xml
             );
         }
 
@@ -669,7 +672,7 @@ class FileController extends Controller
         if (!($xml = simplexml_load_file($file->comments_xml))) {
             $validator->errors()->add(
                 'comment',
-                "Impossible to open the file " . $file->comments_xml
+                __("Impossible to open the file ") . $file->comments_xml
             );
         }
 
@@ -726,12 +729,12 @@ class FileController extends Controller
         if (!($xml = simplexml_load_file($file->comments_xml))) {
             $validator->errors()->add(
                 'comment',
-                "Impossible to open the file " . $file->comments_xml
+                __("Impossible to open the file ") . $file->comments_xml
             );
         }
 
         foreach ($xml->comment as $comment) {
-            if ($comment->id = $id) {
+            if (floatval($comment->id) == $id && Auth::user()->id == floatval($comment->user_id)) {;
                 unset($comment[0]);
                 break;
             }
@@ -772,14 +775,14 @@ class FileController extends Controller
         if (!($xml = simplexml_load_file($file->comments_xml))) {
             $validator->errors()->add(
                 'comment',
-                "Impossible to open the file " . $file->comments_xml
+                __("Impossible to open the file ") . $file->comments_xml
             );
         }
 
         foreach ($xml->comment as $comment) {
-            if ($comment->id = $comment_id) {
+            if (floatval($comment->id) == $comment_id) {
                 foreach ($comment->subcomment as $subcomment) {
-                    if ($subcomment->id = $id) {
+                    if (floatval($subcomment->id) == $id && Auth::user()->id == floatval($subcomment->user_id)) {
                         unset($subcomment[0]);
                         break;
                     }

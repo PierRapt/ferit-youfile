@@ -175,6 +175,7 @@
                                     </div>
                                 </div>
                                 <div class="col">
+                                    @if ($subcomment['user']->is(auth()->user()))
                                     <!-- Dropdown -->
                                     <x-dropdown class="px-10">
                                         <x-slot name="trigger">
@@ -186,7 +187,6 @@
                                         </x-slot>
                                         <x-slot name="content">
                                             <!-- Delete Comment -->
-                                            @if ($subcomment['user']->is(auth()->user()))
                                             <form method="POST" action="{{ route('files.subcomment_destroy', [$file->id, $comment['id'], $subcomment['id']]) }}">
                                                 @csrf
                                                 @method('delete')
@@ -194,9 +194,9 @@
                                                     {{ __('Delete') }}
                                                 </x-dropdown-link>
                                             </form>
-                                            @endif
                                         </x-slot>
                                     </x-dropdown>
+                                    @endif
                                     <x-input-error :messages="$errors->get('delete')" class="mt-2" />
                                 </div>
                             </div>

@@ -48,5 +48,13 @@
     "Welcome, ": "Bienvenu,",
     "Download the file": "Télécharger le fichier",
     "Modifier le fichier": "",
-    "Delete the file": "Supprimer le fichier"
+    "Delete the file": "Supprimer le fichier",
+    "Unable to open the data of the file": "Impossible d'ouvrir les données du fichier",
+    "Unable to save the file data.": "Impossible de sauvegarder les données du fichier.",
+    "Unable to create the xml file for comments.": "Impossible de créer le fichier xml pour les commentaires.",
+    "Expected an .xml file, found a .": "J'attendais un fichier .xml, j'ai trouvé un .",
+    "Impossible to open the file ": "Impossible d'ouvrir le fichier ",
+    "Cannot find the file ": "Impossible de trouver le fichier ",
+    "Unable to find the file data": "Impossible de trouver les données du fichier",
+    "Impossible to download the file": "Impossible de télécharger le fichier"
 }
