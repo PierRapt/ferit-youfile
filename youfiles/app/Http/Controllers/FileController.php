@@ -226,7 +226,7 @@ class FileController extends Controller
             //The array for one comment
             $comment_data = [];
             //We store each information in the array
-            $comment_data['id'] = $comment->id;
+            $comment_data['id'] = $comment->id . "";
             $comment_data['user'] = User::find($comment->user_id);
             $comment_data['text'] = $comment->text;
             $comment_data['date'] = $comment->date;
@@ -252,7 +252,6 @@ class FileController extends Controller
             //Add the comment data in the data list
             $comments[] = $comment_data;
         }
-
         $comments = new Collection($comments);
 
         $reply_id = -1;
